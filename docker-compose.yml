@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+  wordpress:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: juguetes_wp_wordpress
+    restart: unless-stopped
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: juguetes_wp_db
+      WORDPRESS_DB_USER: juguetes_user
+      WORDPRESS_DB_PASSWORD: juguetes_pass
+    ports:
+      - "8380:80"
+    volumes:
+      - ./wordpress:/var/www/html
+      - ./php.ini:/usr/local/etc/php/conf.d/custom.ini
+    depends_on:
+      - db
+      - mailhog
+    networks:
+      - juguetes_net
+
+  db:
+    image: mysql:5.7
+    container_name: juguetes_wp_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: juguetes_wp_db
+      MYSQL_USER: juguetes_user
+      MYSQL_PASSWORD: juguetes_pass
+      MYSQL_ROOT_PASSWORD: root_juguetes
+    volumes:
+      - juguetes_db_data:/var/lib/mysql
+    networks:
+      - juguetes_net
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: juguetes_wp_phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: db
+      PMA_USER: juguetes_user
+      PMA_PASSWORD: juguetes_pass
+    ports:
+      - "8181:80"
+    depends_on:
+      - db
+    networks:
+      - juguetes_net
+
+  mailhog:
+    image: mailhog/mailhog
+    container_name: juguetes_wp_mailhog
+    restart: unless-stopped
+    ports:
+      - "3125:1025"
+      - "19025:8025"
+    networks:
+      - juguetes_net
+
+volumes:
+  juguetes_db_data:
+
+networks:
+  juguetes_net:
